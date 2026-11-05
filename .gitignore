@@ -1,0 +1,15 @@
+# datasets stay out of git; provenance lives in data/README.md
+data/*
+!data/README.md
+
+# model weights and training runs
+*.pt
+runs/
+
+# python / notebooks
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# macOS
+.DS_Store
