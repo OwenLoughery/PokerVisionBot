@@ -1,7 +1,8 @@
 # Labeling workflow
 
 How phone videos of real cards became the labeled frames in `data/raw/own/`. Sessions 02, 03 and 04 went through
-this pipeline. Session 01 was a smaller set of still photos taken earlier (see [COLLECTION_GUIDE.md](COLLECTION_GUIDE.md)).
+this pipeline. Session 01 was a smaller set of still photos taken earlier (see [COLLECTION_GUIDE.md](COLLECTION_GUIDE.md));
+those photos aren't included in this repository.
 
 The model was first trained on synthetic card images and misread our real deck, so the real data had to show
 **our own deck at the angles a seated player actually sees**. Each session ends up with:

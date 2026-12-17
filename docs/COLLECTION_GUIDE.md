@@ -1,7 +1,8 @@
 # Photo collection guide
 
-The protocol for photographing real card tables, used for the first real-data session (`data/raw/own/session_01`,
-a 22-photo pilot of 12 boards and 10 held hands). The photos are meant to look like real use of the app:
+The protocol for photographing real card tables, used for the first real-data session (`session_01`, a 22-photo
+pilot of 12 boards and 10 held hands; the photos aren't included in this repository, for privacy, and
+[notebook 02](../notebooks/02_quick_test.ipynb) keeps the results). The photos are meant to look like real use of the app:
 taken sitting down, with the phone held upright. Later sessions switched to video, which gives several camera
 angles per deal; that process is in [LABELING_WORKFLOW.md](LABELING_WORKFLOW.md).
 
@@ -48,7 +49,7 @@ Once per deck, one photo of every card by itself:
 Each session has its own folder under `data/raw/own/`, with a subfolder per kind of shot:
 
 ```text
-data/raw/own/session_01/
+data/raw/own/session_XX/
 ├── board/  held/  flat/  video/  single/
 ├── cards.csv
 └── notes.txt

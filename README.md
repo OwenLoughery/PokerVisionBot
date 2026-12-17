@@ -57,7 +57,7 @@ also the setting the card reader was tested in.
    ([`01_dataset_audit`](notebooks/01_dataset_audit.ipynb)). Both label each printed **corner index** rather than
    the whole card, so the model detects corners, and one card can produce two boxes.
 2. **The synthetic-to-real gap.** A YOLO11n model trained on 4,000 of those images scored 0.99 mAP50 on synthetic
-   validation, but found only 0–56% of the board cards in the first real photos
+   validation, but found only 0–56% of the board cards in a 22-photo pilot of real cards
    ([`02_quick_test`](notebooks/02_quick_test.ipynb)). Most errors were misreads of the real deck's index font
    (a 3 read as a 2, clubs read as spades), and board corners were too small at 1280 px.
 3. **Real data.** The main sessions were recorded as phone video at a real table, following a fixed route of camera
@@ -73,10 +73,13 @@ also the setting the card reader was tested in.
 
 | Session | Frames | Labels | Used for |
 |---|---:|---|---|
-| `session_01` | 22 photos | card names | first look at the synthetic-only model |
+| `session_01` (pilot) | 22 photos | card names | first look at the synthetic-only model |
 | `session_02_Owen` | 132 | card names and corner boxes | training (train_v1 and train_v2) |
 | `session_04_Matteo` | 120 | card names and corner boxes | train_v1's real-data check, then training (train_v2) |
 | `session_03_Julien` | 118 | card names | final held-out test only |
+
+The pilot photos aren't included in this repository, for privacy; notebook 02 keeps the results from that run.
+Sessions 02–04 are all here.
 
 **Input size matters.** Board photos are read at 2560 px and hand photos at 1280 px. In the held-out session,
 reading hands at 2560 dropped the final model to 74% of cards found, because the corners came out larger than
