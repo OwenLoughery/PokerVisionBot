@@ -1,0 +1,17 @@
+# What the app needs to run, for Python 3.12. Streamlit Community Cloud installs this file because it sits
+# next to app/main.py, and the GitHub Actions tests install it too. The full development, training and
+# notebook setup is ../requirements.txt.
+
+# CPU-only PyTorch. On Linux, PyPI's torch is the much larger CUDA build, so torch and torchvision come from
+# these PyTorch pages, which list only those two packages. Everything else comes from PyPI.
+--find-links https://download.pytorch.org/whl/torch/
+--find-links https://download.pytorch.org/whl/torchvision/
+torch==2.16.0+cpu
+torchvision==0.29.2+cpu
+
+# Ultralytics' build that uses headless OpenCV, so the server needs no display libraries such as libGL.
+ultralytics-opencv-headless==8.4.244
+
+streamlit==1.68.0
+eval7==0.1.11
+pillow==13.0.0

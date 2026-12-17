@@ -2,9 +2,13 @@
 
 Run from the repository root:
     streamlit run app/main.py --server.address 0.0.0.0
+
+Photos are read in memory and not kept. To save them along with what was read, for checking the reader,
+set POKERVISIONBOT_LOG_DIR to a folder such as data/derived/app_log.
 """
 
 import csv
+import os
 import sys
 import time
 from datetime import datetime
@@ -20,7 +24,9 @@ from poker import HandState, InvalidHand, analyze, preflop  # noqa: E402
 from poker.cards import DECK  # noqa: E402
 
 STREET_NAMES = {0: "flop", 3: "turn", 4: "river"}
-LOG = ROOT / "data" / "derived" / "app_log" / datetime.now().strftime("%Y-%m-%d")
+EXAMPLES = ROOT / "app" / "examples"
+LOG_DIR = os.environ.get("POKERVISIONBOT_LOG_DIR")
+LOG = Path(LOG_DIR) / datetime.now().strftime("%Y-%m-%d") if LOG_DIR else None
 LOG_COLUMNS = [
     "time",
     "hand",
@@ -39,7 +45,9 @@ def get_model():
 
 
 def log_read(photo, street, read, seconds):
-    """Save the photo and what was read; the confirmed cards are added by save_reads()."""
+    """If logging is on, save the photo and what was read; the confirmed cards are added by save_reads()."""
+    if LOG is None:
+        return
     (LOG / "photos").mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%H%M%S")
     name = f"{stamp}_hand{st.session_state.hand_number}_{street}.jpg"
@@ -95,10 +103,19 @@ def new_hand():
     st.session_state.raised = False
     st.session_state.strong = 0
     st.session_state.my_turn = False
+    st.session_state.sample = False
 
 
-def read_hand():
-    photo = st.session_state[f"hand_photo_{st.session_state.hand_number}"]
+def start_sample():
+    """A new hand played with the sample photos: the hand is read now, then each street when asked for."""
+    new_hand()
+    st.session_state.sample = True
+    read_hand(EXAMPLES / "hand.jpg")
+
+
+def read_hand(sample=None):
+    """Read the uploaded photo, or a sample photo if one is given (sample photos are never logged)."""
+    photo = sample or st.session_state[f"hand_photo_{st.session_state.hand_number}"]
     if not photo:
         return
     save_reads()
@@ -106,11 +123,13 @@ def read_hand():
     st.session_state.hole, st.session_state.hand_image = reader.read_hand_photo(
         get_model(), photo
     )
-    log_read(photo, "preflop", st.session_state.hole, time.time() - start)
+    if not sample:
+        st.session_state.sample = False
+        log_read(photo, "preflop", st.session_state.hole, time.time() - start)
 
 
-def read_board():
-    photo = st.session_state[f"board_photo_{st.session_state.hand_number}"]
+def read_board(sample=None):
+    photo = sample or st.session_state[f"board_photo_{st.session_state.hand_number}"]
     if not photo:
         return
     save_reads()
@@ -120,7 +139,9 @@ def read_board():
     new, st.session_state.board_image = reader.read_board_photo(
         get_model(), photo, count
     )
-    log_read(photo, STREET_NAMES[len(old)], new, time.time() - start)
+    if not sample:
+        st.session_state.sample = False
+        log_read(photo, STREET_NAMES[len(old)], new, time.time() - start)
     missing = [card for card in old if card not in new]
     st.session_state.board_warning = (
         f"{', '.join(missing)} was on the board before but wasn't read this time. Check the cards below."
@@ -172,6 +193,16 @@ hand = st.session_state.hand_number
 board = st.session_state.board
 
 st.title("PokerVisionBot")
+st.caption(
+    "Take a photo of your cards, then of the board, to get odds and advice. "
+    "No cards nearby? Try the sample hand."
+)
+st.button(
+    "Try the sample hand",
+    on_click=start_sample,
+    disabled=model is None,
+    help="Four photos of one hand: your cards, then the flop, turn and river.",
+)
 
 with st.sidebar:
     st.header("Game")
@@ -254,15 +285,19 @@ if state and not board:
     show_advice(state, waiting_for_pot)
 
 st.subheader("Board")
-if len(board) < 5:
+if len(board) in STREET_NAMES:  # 0, 3 or 4 cards so far, so the next photo is a whole street
+    street = STREET_NAMES[len(board)]
     st.file_uploader(
         "Photo of the board", type=["jpg", "jpeg", "png"], key=f"board_photo_{hand}"
     )
-    st.button(
-        f"Read the {STREET_NAMES[len(board)]}",
-        on_click=read_board,
-        disabled=model is None,
-    )
+    st.button(f"Read the {street}", on_click=read_board, disabled=model is None)
+    if st.session_state.sample:
+        st.button(
+            f"Read the sample {street}",
+            on_click=read_board,
+            args=(EXAMPLES / f"{street}.jpg",),
+            disabled=model is None,
+        )
 if st.session_state.board_image is not None:
     st.image(st.session_state.board_image)
 if st.session_state.board_warning:

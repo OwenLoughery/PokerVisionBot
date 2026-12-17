@@ -1,8 +1,12 @@
 """Turns a photo into card names: your 2 hand cards, or the board from left to right."""
 
+import os
 from pathlib import Path
 
 from PIL import Image, ImageOps
+
+# Keeps Ultralytics from sending usage analytics or installing packages while the app runs.
+os.environ.setdefault("YOLO_OFFLINE", "1")
 
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "runs" / "train_v2" / "weights" / "best.pt"

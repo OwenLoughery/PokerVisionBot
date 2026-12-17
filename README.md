@@ -6,6 +6,10 @@ draws and outs, chance of winning, pot odds, and a suggested action with the rea
 
 It's built for learning and practice, not for real-money games.
 
+The repository covers the whole path: collecting and labeling real photos, training the model and testing it on a
+held-out session, the poker engine, and a Streamlit app that is tested in GitHub Actions and set up to run on
+Streamlit Community Cloud.
+
 ## Key result
 
 The card reader was tested on a session recorded by a different person, at a different table, with a different
@@ -34,7 +38,7 @@ the biggest difference:
 
 ```mermaid
 flowchart LR
-    A["Phone photo<br/>hand or board"] --> B["Streamlit app<br/>running on a laptop"]
+    A["Phone photo<br/>hand or board"] --> B["Streamlit app<br/>laptop or Streamlit Cloud"]
     B --> C["YOLO card reader<br/>hands at 1280 px, boards at 2560 px"]
     C --> D["Detected cards<br/>you confirm or fix them"]
     D --> E["Poker engine<br/>analyze()"]
@@ -99,8 +103,8 @@ The advice is rules-based training guidance, not game-theory-optimal play.
 
 ## The app
 
-`app/main.py` is a Streamlit app that runs on a laptop with the model; the phone opens it in a browser on the
-same Wi-Fi network. One hand goes like this:
+`app/main.py` is a Streamlit app. It can run on a laptop, with the phone opening it in a browser on the same
+Wi-Fi network, or on Streamlit Community Cloud. One hand goes like this:
 
 1. **Set up:** players at the table and the big blind (sidebar), and how many players act before you.
 2. **Your cards:** take a photo of your two cards and tap **Read my cards**. The photo comes back with the
@@ -111,12 +115,18 @@ same Wi-Fi network. One hand goes like this:
 4. **Your turn:** switch on **It's my turn** and enter the opponents still in, the pot and the amount to call to
    get pot odds and a suggested action with its reason.
 
-Cards can also be entered by hand. Every photo, together with what was read and what you confirmed, is saved
-locally to `data/derived/app_log/<date>/`, which Git ignores.
+No cards nearby? **Try the sample hand** plays one hand from four photos: your cards (A♠ J♠), then **Read the
+sample flop**, **turn** and **river**. Each photo goes through the same model and engine as an uploaded one, so you
+see the real detections and the analysis update street by street, or you can upload your own photos at any point.
+The sample photos were taken for this demo; they aren't part of the evaluation above. Cards can also be entered by
+hand.
+
+Photos are read in memory and not saved. Saving them, with what was read and confirmed, is only for checking
+the reader during development and has to be turned on with `POKERVISIONBOT_LOG_DIR` ([app README](app/README.md)).
 
 ## Testing
 
-`pytest` runs 223 tests on the poker engine and the reader's photo logic. They cover:
+`pytest` runs 227 tests on the poker engine, the reader's photo logic and the app. They cover:
 
 - **Hand names:** the wheel straight, kickers, and a board that plays.
 - **Equity:** AA against one opponent (about 85%), exact river results, and sampled results checked against exact counts.
@@ -126,6 +136,12 @@ locally to `data/derived/app_log/<date>/`, which Git ignores.
 - **End to end:** `analyze()` on every street.
 - **Rules on random situations:** 300 random hands and 5,000 random advice inputs checked for contradictions, such as
   folding when checking is free or raising to less than the bet you face.
+- **The app:** Streamlit's AppTest runs `app/main.py` with the final model. The sample hand is read street by
+  street, an uploaded photo is read but not saved, with logging turned on uploads are saved and sample photos
+  aren't, and typing part of a board by hand doesn't crash the page.
+
+GitHub Actions ([`tests.yml`](.github/workflows/tests.yml)) runs the same tests on Linux with Python 3.12 on every
+push and pull request to `main`, installing only the app's requirements, the same file Streamlit Cloud uses.
 
 The card reader is evaluated separately by card name with `scripts/eval_cards.py`, as in the notebooks.
 
@@ -153,6 +169,10 @@ Streamlit prints a Network URL such as `http://192.168.1.20:8501`. Open it in th
 is on the same Wi-Fi as the laptop. When you tap the photo upload on the phone, it offers to take a photo with the
 camera. On Windows, allow Python through the firewall for private networks if it asks.
 
+**Deploy on Streamlit Community Cloud** with this repository, branch `main`, main file `app/main.py` and
+Python 3.12. Cloud installs [`app/requirements.txt`](app/requirements.txt), which sits next to the main file:
+CPU-only PyTorch, Ultralytics' headless-OpenCV build, Streamlit and eval7, rather than the full training setup.
+
 **Reproduce the final test** (inference only, no training):
 
 ```bash
@@ -166,11 +186,12 @@ needed to retrain; [`01_dataset_audit`](notebooks/01_dataset_audit.ipynb) explai
 ## Repository guide
 
 ```text
-app/         the Streamlit app and the card reader (photo -> card names)
+app/         the Streamlit app, the card reader (photo -> card names), sample-hand photos, runtime requirements
 poker/       the poker engine; the app calls poker.analyze()
 scripts/     data preparation, labeling tools, training, evaluation, and the preflop strength table
 notebooks/   the analysis, numbered in the order it happened
-tests/       pytest tests for the poker engine and the reader
+tests/       pytest tests for the poker engine, the reader and the app
+.github/     the GitHub Actions workflow that runs the tests
 docs/        the photo collection guide and the labeling workflow
 data/raw/own/  our real sessions: frames, card lists and corner labels (downloaded datasets aren't in Git)
 runs/        only the final model (train_v2/weights/best.pt) is in Git
