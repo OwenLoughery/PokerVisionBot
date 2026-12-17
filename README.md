@@ -2,44 +2,33 @@
 
 [![tests](https://github.com/OwenLoughery/PokerVisionBot/actions/workflows/tests.yml/badge.svg)](https://github.com/OwenLoughery/PokerVisionBot/actions/workflows/tests.yml)
 
-## What this project is
+## Project Overview
 
-A Texas Hold'em training tool that reads cards from a phone photo and explains the hand. A YOLO model,
-fine-tuned on real photos of cards, finds and names the cards, and a poker engine turns them into the hand name,
-draws and outs, chance of winning, pot odds, and a suggested action with the reasoning behind it.
+PokerVisionBot is a Texas Hold'em training tool that uses photos of playing cards to analyze a poker hand. A YOLO model trained on photos of real cards detects and identifies the cards, and a poker engine uses them to determine your hand, draws and outs, chance of winning, pot odds, and recommended action with an explanation.
 
-It's built for learning and practice, not for real-money games.
+The goal of this project is to help people learn and practice poker, not to assist with real money games.
 
-The repository covers the whole path: collecting and labeling real photos, training the model and testing it on a
-held-out session, the poker engine, and a Streamlit app that is tested in GitHub Actions and runs on Streamlit
-Community Cloud.
+This repository includes the entire development process, from collecting and labeling data to training and evaluating the model, building the poker engine, and integrating everything into a Streamlit app. The app is tested through GitHub Actions and hosted on Streamlit Community Cloud.
 
-**Try it out here:** [pokervisionbot.streamlit.app](https://pokervisionbot.streamlit.app/). To do a demo without cards
-**try the sample hand**. If the app has been idle, it takes a minute to wake up.
+**Try it out here:** [pokervisionbot.streamlit.app](https://pokervisionbot.streamlit.app/). If you don't have cards with you, **try the sample hand**. The app may take a minute to load if it hasn't been used recently.
 
 ## Key result
 
-The card reader was tested on a session recorded by a different person, at a different table, with a different
-phone, that was never used for training or for choosing between models. Training on real photos of the deck made
-the biggest difference:
+The card detection model was evaluated on a session recorded by a different person, at a different table, and with a different phone. This session was not used for training or model selection. Adding photos of real cards to the training data led to a substantial improvement in performance:
 
-| Model | Trained on | Cards found | Frames with every card found | Wrong-name boxes |
+| Model | Trained on | Cards found | Frames with every card found | Boxes with incorrect card names |
 |---|---|---:|---:|---:|
 | quick_train | synthetic images only | 72.5% | 63 / 118 | 83 |
 | train_v1 | + crops of one real session | 99.6% | 117 / 118 | 14 |
 | **train_v2 (final)** | + crops of a second real session | **100%** | **118 / 118** | **1** |
 
-- **Cards found** counts a card as found if the model names it anywhere in the frame, checked against a
-  hand-verified list of the cards in each frame. It measures whether the cards are read correctly; it isn't a
-  bounding-box metric like mAP.
-- **Wrong-name boxes** are boxes that name a card that isn't in the frame.
-- **Scope:** this is one held-out session of 118 frames (42 boards, 76 hands), shot with the **same Bicycle deck
-  design** as the training sessions. It shows the model handles a new person, table and phone. It doesn't show how
-  the model would do on a deck with different artwork.
+- **Cards found:** a card is counted as found if the model correctly identifies it anywhere in the frame. This is checked against a manually verified list of cards in each frame. The metric measures how well the model identifies cards rather than how accurately it draws bounding boxes, which is what metrics like mAP measure.
+- **Boxes with incorrect card names:** detections that identify a card that is not actually present in the frame.
+- **Scope:** the held-out test consists of 118 frames (42 boards and 76 hands) taken using the **same Bicycle deck design** as the training sessions. The results show that the model performs well with a new person, table and phone, but performance on decks with different artwork has not been tested.
 
 ![The same river from the held-out session, read by each of the three models](docs/images/final_test_one_frame.jpg)
 
-*One river from the held-out session, read by each model. Green: a card that is in the frame. Red: a card that isn't.*
+*An example of how each model performed on the same river from the held-out session. Green boxes represent cards that are present in the frame, while red boxes represent cards that are not.*
 
 ## How it works
 
@@ -52,112 +41,79 @@ flowchart LR
     E --> F["Hand name, draws and outs,<br/>equity, pot odds, advice"]
 ```
 
-The app works from one photo per street rather than live video: you photograph your two cards, then the board
-at the flop, turn and river. Each read comes back with the model's boxes drawn on the photo, and you confirm or
-fix the cards before the engine uses them, so a misread can't silently turn into bad advice. Single photos are
-also the setting the card reader was tested in.
+The app uses individual photos rather than live video. You start by taking a photo of your two cards, then take a photo of the board at the flop, turn and river. After each photo, the app displays the detected cards along with their bounding boxes. You can confirm or correct the cards before they are passed to the poker engine, preventing incorrect detections from affecting the analysis. Using individual photos also reflects how the model was evaluated.
 
 ## The card reader: from synthetic to real data
 
-1. **Synthetic data.** Two public synthetic playing-card datasets (20,000 images from Kaggle and 10,100 from
-   Roboflow) were audited for class mapping, label format, duplicates and leakage between splits, then merged
-   ([`01_dataset_audit`](notebooks/01_dataset_audit.ipynb)). Both label each printed **corner index** rather than
-   the whole card, so the model detects corners, and one card can produce two boxes.
-2. **The synthetic-to-real gap.** A YOLO11n model trained on 4,000 of those images scored 0.99 mAP50 on synthetic
-   validation, but found only 0–56% of the board cards in a 22-photo pilot of real cards
-   ([`02_quick_test`](notebooks/02_quick_test.ipynb)). Most errors were misreads of the real deck's index font
-   (a 3 read as a 2, clubs read as spades), and board corners were too small at 1280 px.
-3. **Real data.** The main sessions were recorded as phone video at a real table, following a fixed route of camera
-   angles. One sharp frame was kept per angle, and the cards in each video were written down and checked. Two
-   sessions were then labeled with corner boxes: an earlier model drafted the boxes, the known card list
-   renamed them, and they were corrected by hand in Label Studio ([labeling workflow](docs/LABELING_WORKFLOW.md)).
-4. **Fine-tuning on crops.** Labeled frames were cut into crops where the corners come out about the size the
-   model sees at prediction time, then mixed with synthetic images
-   ([`04`](notebooks/04_build_train_v1.ipynb), [`06`](notebooks/06_build_train_v2.ipynb)). train_v1 added one
-   real session and train_v2 a second ([`05_compare_models`](notebooks/05_compare_models.ipynb) compares the first two).
-5. **Held-out test.** Julien's session (`session_03_Julien`) was set aside before any training and scored once at the end
-   ([`07_final_test`](notebooks/07_final_test.ipynb)).
+1. **Synthetic data.** Two public datasets of synthetic playing cards (20,000 images from Kaggle and 10,100 from Roboflow) were checked for class mapping, label formatting, duplicates and data leakage before being combined ([`01_dataset_audit`](notebooks/01_dataset_audit.ipynb)). Both datasets label the printed **corner index** rather than the entire card, so the model detects individual corners and can produce two bounding boxes for a single card.
+2. **The gap between synthetic and real data.** A YOLO11n model trained on 4,000 synthetic images achieved an mAP50 of 0.99 on synthetic validation data. However, it only found 0–56% of the board cards in an initial test of 22 real photos ([`02_quick_test`](notebooks/02_quick_test.ipynb)). Most errors came from differences in the font and suit symbols on the real deck, such as confusing a 3 with a 2 or clubs with spades. The corners of cards on the board were also too small at 1280 px.
+3. **Real data.** We recorded videos of real poker hands and boards using our phones, following a consistent sequence of camera angles. One clear frame was selected from each angle, and the cards shown in each video were recorded and verified. Two sessions were labeled by using an earlier model to generate initial bounding boxes, correcting the card names using the known card lists, and manually reviewing the boxes in Label Studio ([labeling workflow](docs/LABELING_WORKFLOW.md)).
+4. **Fine-tuning on crops.** The labeled frames were cropped so that the card corners were approximately the same size as they would be during inference. These crops were then combined with synthetic images for training ([`04`](notebooks/04_build_train_v1.ipynb), [`06`](notebooks/06_build_train_v2.ipynb)). The train_v1 model used data from one real session, while train_v2 added data from a second session ([`05_compare_models`](notebooks/05_compare_models.ipynb) compares the first two models).
+5. **Held-out test.** Julien's session (`session_03_Julien`) was set aside before training began and was only used for the final evaluation ([`07_final_test`](notebooks/07_final_test.ipynb)).
 
 | Session | Frames | Labels | Used for |
 |---|---:|---|---|
-| `session_01` (pilot) | 22 photos | card names | first look at the synthetic-only model |
+| `session_01` (pilot) | 22 photos | card names | initial evaluation of the model trained on synthetic data |
 | `session_02_Owen` | 132 | card names and corner boxes | training (train_v1 and train_v2) |
-| `session_04_Matteo` | 120 | card names and corner boxes | train_v1's real-data check, then training (train_v2) |
+| `session_04_Matteo` | 120 | card names and corner boxes | evaluation of train_v1 on real data, then training (train_v2) |
 | `session_03_Julien` | 118 | card names | final held-out test only |
 
-The pilot photos aren't included in this repository, for privacy; notebook 02 keeps the results from that run.
-Sessions 02–04 are all here.
+The original pilot photos are not included in this repository for privacy reasons, but the results are still available in notebook 02. All three remaining sessions are included.
 
-**Input size matters.** Board photos are read at 2560 px and hand photos at 1280 px. In the held-out session,
-reading hands at 2560 dropped the final model to 74% of cards found, because the corners came out larger than
-anything it saw in training.
+**Input size matters.** Board photos are processed at 2560 px, while hand photos are processed at 1280 px. When hand photos from the held-out session were processed at 2560 px, the final model's card detection rate dropped to 74%. This was because the card corners became larger than those the model had seen during training.
 
 ![Cards found by camera angle and wrong-name boxes for each model on the held-out session](docs/images/final_test_by_angle.png)
 
 ## The poker engine
 
-`poker/` takes the confirmed card names plus what you enter (table size, your seat, players in the hand, the pot
-and the amount to call) and returns:
+`poker/` takes the confirmed cards along with information entered by the user, including table size, position, players remaining in the hand, pot size and the amount to call. It uses this information to calculate the following:
 
 | Output | How it's computed |
 |---|---|
-| Hand name, e.g. "Two pair, kings and sixes" | [eval7](https://pypi.org/project/eval7/) ranks the best five cards |
-| Draws and outs, e.g. "Flush draw: 9 outs" | Tries every unseen card as the next card, and skips cards that improve the board as much as your hand |
-| Chance of winning against each possible number of opponents | Exact enumeration heads-up on the turn and river, Monte Carlo sampling otherwise (20,000 deals, with a margin of error). Opponents who raised or bet big can be dealt only hands from a strong range |
-| Preflop advice and raise sizes | A published 6-max starting-hand chart ([PokerSkill](https://www.pokerskill.com/charts/opening-ranges/)) mapped onto tables of 2–9 players |
-| Preflop strength table | Every starting hand against 1–8 random opponents, precomputed and checked against [DeucesCracked's published equities](https://www.deucescracked.com/blog/texas-holdem-equity-vs-random-opponents-by-hand-data) |
+| Hand name, e.g. "Two pair, kings and sixes" | [eval7](https://pypi.org/project/eval7/) ranks the best possible five card hand |
+| Draws and outs, e.g. "Flush draw: 9 outs" | Tests every unseen card as the next possible card and excludes cards that improve the board as much as your hand |
+| Chance of winning against each possible number of opponents | Uses exact enumeration for heads-up situations on the turn and river, and Monte Carlo simulation otherwise (20,000 deals, with a margin of error). Opponents who have raised or made large bets can be assigned a stronger range of hands |
+| Preflop advice and raise sizes | Uses a published 6-max starting hand chart ([PokerSkill](https://www.pokerskill.com/charts/opening-ranges/)) adapted to tables of 2–9 players |
+| Preflop strength table | Calculates the equity of every starting hand against 1–8 random opponents in advance and checks the results against [DeucesCracked's published equities](https://www.deucescracked.com/blog/texas-holdem-equity-vs-random-opponents-by-hand-data) |
 | Pot odds and the expected value of calling | `to_call / (pot + to_call)` |
-| Postflop advice | Fold, check, call, bet or raise from your equity compared with the pot odds and your fair share of the pot, with a bet or raise size and a one-line reason |
+| Postflop advice | Recommends folding, checking, calling, betting or raising based on your equity, pot odds and fair share of the pot. It also provides a suggested bet or raise size and a short explanation |
 
-The advice is rules-based training guidance, not game-theory-optimal play.
+The recommendations are based on poker strategy rules intended to help users learn the game. They are not intended to represent game theory optimal (GTO) play.
 
 ## The app
 
-`app/main.py` is a Streamlit app. It can run on a laptop, with the phone opening it in a browser on the same
-Wi-Fi network, or on Streamlit Community Cloud. One hand goes like this:
+`app/main.py` is a Streamlit app that can be run locally on a laptop and accessed from a phone on the same Wi-Fi network. It can also be accessed through Streamlit Community Cloud.
 
-1. **Set up:** players at the table and the big blind (sidebar), and how many players act before you.
-2. **Your cards:** take a photo of your two cards and tap **Read my cards**. The photo comes back with the
-   model's boxes, and the two cards are filled in, ready to fix if needed. You then see the starting-hand chart's
-   suggestion and your chance of winning by number of opponents.
-3. **The board:** take a photo of the board and tap **Read the flop** (then the turn and river). You get the hand
-   name, draws and outs, and updated equity. If a card from an earlier read goes missing, the app warns you.
-4. **Your turn:** switch on **It's my turn** and enter the opponents still in, the pot and the amount to call to
-   get pot odds and a suggested action with its reason.
+1. **Set up:** enter the number of players at the table, the big blind in the sidebar, and how many players act before you.
+2. **Your cards:** take a photo of your two cards and tap **Read my cards**. The app displays the photo with the detected bounding boxes and automatically fills in the cards, which can be corrected if needed. It then shows the recommendation from the starting hand chart and your chance of winning against different numbers of opponents.
+3. **The board:** take a photo of the board and tap **Read the flop**, followed by the turn and river as the hand progresses. The app updates your hand name, draws, outs and equity. It also warns you if a previously detected board card is missing from a new photo.
+4. **Your turn:** turn on **It's my turn** and enter the number of remaining opponents, the pot size and the amount to call. The app calculates your pot odds and recommends an action, along with an explanation.
 
-No cards nearby? **Try the sample hand** plays one hand from four photos: your cards (A♠ J♠), then **Read the
-sample flop**, **turn** and **river**. Each photo goes through the same model and engine as an uploaded one, so you
-see the real detections and the analysis update street by street, or you can upload your own photos at any point.
-The sample photos were taken for this demo; they aren't part of the evaluation above. Cards can also be entered by
-hand.
+If you don't have a deck of cards, **Try the sample hand** lets you play through a complete hand using four photos. You start with A♠ J♠ and progress through the hand using **Read the sample flop**, **turn** and **river**. Each photo goes through the same model and poker engine as a regular upload, so you can see the actual detections and how the analysis changes throughout the hand. You can also switch to your own photos at any point.
 
-Photos are read in memory and not saved. Saving them, with what was read and confirmed, is only for checking
-the reader during development and has to be turned on with `POKERVISIONBOT_LOG_DIR` ([app README](app/README.md)).
+The sample photos were taken specifically for the demo and were not included in the model evaluation. Cards can also be entered manually.
+
+Uploaded photos are processed in memory and are not saved by default. During development, photos and their detected and confirmed cards can be saved for debugging by enabling `POKERVISIONBOT_LOG_DIR` ([app README](app/README.md)).
 
 ## Testing
 
-`pytest` runs 227 tests on the poker engine, the reader's photo logic and the app. They cover:
+`pytest` runs 227 tests covering the poker engine, photo processing and the Streamlit app. These include:
 
-- **Hand names:** the wheel straight, kickers, and a board that plays.
-- **Equity:** AA against one opponent (about 85%), exact river results, and sampled results checked against exact counts.
-- **Preflop:** every starting-hand chart range checked against the share of hands its source states, and the
-  strength table checked against DeucesCracked to within 1 percentage point.
-- **Postflop:** draws and outs (including outs that only help the board), the advice rules, and bet and raise sizes.
-- **End to end:** `analyze()` on every street.
-- **Rules on random situations:** 300 random hands and 5,000 random advice inputs checked for contradictions, such as
-  folding when checking is free or raising to less than the bet you face.
-- **The app:** Streamlit's AppTest runs `app/main.py` with the final model. The sample hand is read street by
-  street, an uploaded photo is read but not saved, with logging turned on uploads are saved and sample photos
-  aren't, and typing part of a board by hand doesn't crash the page.
+- **Hand names:** wheel straights, kickers and situations where the best hand is entirely on the board.
+- **Equity:** AA against one opponent (about 85%), exact river calculations, and comparisons between simulated equity and exact results.
+- **Preflop:** each range in the starting hand chart is checked against its published percentage of starting hands. The strength table is also checked against DeucesCracked to within 1 percentage point.
+- **Postflop:** draws and outs, including cards that only improve the board, along with the decision rules and bet and raise sizes.
+- **End to end:** the `analyze()` function across every street.
+- **Randomized testing:** 300 random hands and 5,000 random advice inputs are checked for inconsistent recommendations, such as folding when checking is free or raising to less than the current bet.
+- **The app:** Streamlit's AppTest runs `app/main.py` with the final model to verify that the sample hand works on every street, uploaded photos are not saved by default, logging saves uploaded photos but not sample photos, and manually entering an incomplete board does not crash the app.
 
-GitHub Actions ([`tests.yml`](.github/workflows/tests.yml)) runs the same tests on Linux with Python 3.12 on every
-push and pull request to `main`, installing only the app's requirements, the same file Streamlit Cloud uses.
+GitHub Actions ([`tests.yml`](.github/workflows/tests.yml)) runs these tests on Linux with Python 3.12 whenever there is a push or pull request to `main`. It installs the same app requirements used by Streamlit Community Cloud.
 
-The card reader is evaluated separately by card name with `scripts/eval_cards.py`, as in the notebooks.
+The card detection model is evaluated separately using `scripts/eval_cards.py`, which measures performance based on the detected card names, as shown in the notebooks.
 
 ## Run it
 
-Use **Python 3.12**: eval7, the hand evaluator, doesn't have ready-made Windows or Mac installers for newer versions.
+Use **Python 3.12**, since eval7 does not have prebuilt packages for newer Python versions on Windows or Mac.
 
 ```bash
 python3.12 -m venv .venv
@@ -166,8 +122,7 @@ pip install -r requirements.txt    # for an NVIDIA GPU, install PyTorch with CUD
 pytest
 ```
 
-The final model weights are in the repository (`runs/train_v2/weights/best.pt`, 5.5 MB), so nothing else needs
-to be downloaded to run the app. A GPU is optional; on a laptop CPU, reading one photo took under a second.
+The final model weights are included in the repository (`runs/train_v2/weights/best.pt`, 5.5 MB), so there is no need to download or train a separate model. A GPU is not required. In local testing, processing a single photo took less than a second on a laptop CPU.
 
 **Start the app** from the repository root:
 
@@ -175,13 +130,9 @@ to be downloaded to run the app. A GPU is optional; on a laptop CPU, reading one
 streamlit run app/main.py --server.address 0.0.0.0
 ```
 
-Streamlit prints a Network URL such as `http://192.168.1.20:8501`. Open it in the phone's browser while the phone
-is on the same Wi-Fi as the laptop. When you tap the photo upload on the phone, it offers to take a photo with the
-camera. On Windows, allow Python through the firewall for private networks if it asks.
+Streamlit will display a Network URL such as `http://192.168.1.20:8501`. Open this URL in your phone's browser while connected to the same Wi-Fi network as your laptop. When selecting a photo to upload, you will have the option to take one directly with your phone's camera. On Windows, you may need to allow Python through the firewall for private networks.
 
-**Deploy on Streamlit Community Cloud** with this repository, branch `main`, main file `app/main.py` and
-Python 3.12. Cloud installs [`app/requirements.txt`](app/requirements.txt), which sits next to the main file:
-CPU-only PyTorch, Ultralytics' headless-OpenCV build, Streamlit and eval7, rather than the full training setup.
+**Deploy on Streamlit Community Cloud** using this repository, the `main` branch, `app/main.py` as the main file and Python 3.12. Streamlit Cloud installs the dependencies listed in [`app/requirements.txt`](app/requirements.txt), which includes the CPU version of PyTorch, Ultralytics with headless OpenCV, Streamlit and eval7. This avoids installing the additional packages needed for model training.
 
 **Reproduce the final test** (inference only, no training):
 
@@ -189,58 +140,46 @@ CPU-only PyTorch, Ultralytics' headless-OpenCV build, Streamlit and eval7, rathe
 python scripts/eval_cards.py data/raw/own/session_03_Julien runs/train_v2/weights/best.pt
 ```
 
-This writes per-frame results to `runs/eval/train_v2/session_03_Julien/`. Running it from this repository gives
-the same 118 of 118 frames and 1 wrong-name box. The synthetic datasets in `data/raw/` aren't in Git and are only
-needed to retrain; [`01_dataset_audit`](notebooks/01_dataset_audit.ipynb) explains how to download them.
+The results for each frame are saved to `runs/eval/train_v2/session_03_Julien/`. Running this command reproduces the final results of 118 out of 118 frames with every card found and one box with an incorrect card name. The synthetic datasets in `data/raw/` are not included in Git and are only needed if you want to retrain the model. Instructions for downloading them are available in [`01_dataset_audit`](notebooks/01_dataset_audit.ipynb).
 
 ## Repository guide
 
 ```text
-app/         the Streamlit app, the card reader (photo -> card names), sample-hand photos, runtime requirements
-poker/       the poker engine; the app calls poker.analyze()
-scripts/     data preparation, labeling tools, training, evaluation, and the preflop strength table
-notebooks/   the analysis, numbered in the order it happened
-tests/       pytest tests for the poker engine, the reader and the app
-.github/     the GitHub Actions workflow that runs the tests
-docs/        the photo collection guide and the labeling workflow
-data/raw/own/  our real sessions: frames, card lists and corner labels (downloaded datasets aren't in Git)
-runs/        only the final model (train_v2/weights/best.pt) is in Git
+app/         Streamlit app, card detection, sample hand photos and app requirements
+poker/       poker engine; the app calls poker.analyze()
+scripts/     data preparation, labeling tools, training, evaluation and the preflop strength table
+notebooks/   analysis and experiments in the order they were completed
+tests/       pytest tests for the poker engine, card detection and app
+.github/     GitHub Actions workflow for automated testing
+docs/        photo collection guide and labeling workflow
+data/raw/own/  real data collected for the project: frames, card lists and corner labels (downloaded datasets are not in Git)
+runs/        final model weights (train_v2/weights/best.pt)
 ```
 
 | Notebook | What it shows |
 |---|---|
-| `01_dataset_audit` | The synthetic datasets: checks for labels, duplicates and leakage, and how they were merged |
-| `02_quick_test` | The first synthetic-only model on the first real photos |
-| `03_eval_session_02` | That model on the first labeled video session |
-| `04_build_train_v1` | Building training set v1 from crops of real frames |
-| `05_compare_models` | The synthetic-only model vs train_v1 on a second person's frames |
-| `06_build_train_v2` | Building training set v2 with a second labeled session |
-| `07_final_test` | All three models on the held-out session |
+| `01_dataset_audit` | Reviewing the synthetic datasets for label issues, duplicates and leakage before combining them |
+| `02_quick_test` | Evaluating the initial model trained on synthetic data using real photos |
+| `03_eval_session_02` | Evaluating the initial model on the first labeled video session |
+| `04_build_train_v1` | Building the first training dataset using crops from real frames |
+| `05_compare_models` | Comparing the initial model with train_v1 using frames collected by a second person |
+| `06_build_train_v2` | Building the second training dataset using an additional labeled session |
+| `07_final_test` | Evaluating all three models on the held-out session |
 
-Each notebook's first code cell switches to the repository root, so paths like `data/raw/own/...` work.
+The first code cell in each notebook sets the working directory to the repository root so that relative paths such as `data/raw/own/...` work correctly.
 
 ## Limitations
 
-- **One deck design.** Every real session used the same Bicycle deck design, so performance on other deck
-  artwork is untested.
-- **One test session.** 118 frames show a low error rate, not a zero one.
-- **Synthetic validation during training.** The training curves are measured on synthetic images; only the
-  held-out session measures real performance.
-- **Snapshots, not live video.** Each street needs a photo, and the cards are confirmed by hand.
-- **Simplified opponents.** Equity assumes opponents hold random hands unless you mark them as having shown
-  strength, and pot odds ignore bets still to come.
+- **One deck design.** All real data was collected using the same Bicycle deck design. The model has not been tested on decks with different artwork.
+- **One test session.** Although the model performed well on the 118 held-out frames, more testing would be needed to determine how consistently it performs in other settings.
+- **Synthetic validation during training.** The validation metrics recorded during training are based on synthetic images. The held-out session provides a separate evaluation using real photos.
+- **Individual photos rather than live video.** A new photo is needed at each street, and the detected cards need to be confirmed by the user.
+- **Simplified opponent behavior.** Equity calculations assume opponents have random hands unless the user indicates that an opponent has shown strength. Pot odds calculations also do not account for future bets.
 
 ## Team and contributions
 
-PokerVisionBot started as a three-person final project for DATA 4620. The commit history keeps everyone's
-original authorship.
+PokerVisionBot originally started as a final project for DATA 4620 that I worked on with two other students. The original authorship of everyone's contributions is preserved in the commit history.
 
-- **Owen Loughery:** system design and integration. On the vision side: the data collection protocol, the
-  labeling workflow and tools, the dataset audit, and all of the model training and evaluation (scripts and
-  notebooks). The Streamlit app and card reader. Most of the poker engine: card handling, the `analyze()`
-  interface, preflop advice and the strength table, opponent ranges, pot odds, and later additions to the
-  equity and postflop code.
-- **Julien:** hand ranking and naming (`poker/evaluate.py`) and the core equity calculator (`poker/equity.py`),
-  with their tests, and the data session used as the held-out test set.
-- **Matteo:** draw and outs detection and the postflop decision rules (`poker/postflop.py`), with their tests,
-  and the data session used to train the final model.
+- **Owen Loughery:** I worked on the overall system design and integration. I did all the work on the computer vision side which included developing the data collection and labeling workflows, building labeling tools, auditing the datasets, and completing all model training and evaluation. I also built the Streamlit app and integrated the card detection model with the poker engine. My contributions to the poker engine included card handling, the `analyze()` interface, preflop recommendations, the preflop strength table, opponent ranges, pot odds, and later improvements to the equity and postflop calculations.
+- **Julien:** implemented hand ranking and naming (`poker/evaluate.py`) and the equity calculator (`poker/equity.py`), along with their tests. He also collected the data used for the final held-out test.
+- **Matteo:** implemented draw and outs detection and the postflop decision rules (`poker/postflop.py`), along with their tests. He also collected the additional data used to train the final model.
