@@ -1,5 +1,10 @@
 # PokerVisionBot
 
+[![tests](https://github.com/OwenLoughery/PokerVisionBot/actions/workflows/tests.yml/badge.svg)](https://github.com/OwenLoughery/PokerVisionBot/actions/workflows/tests.yml)
+
+**Try it:** [pokervisionbot.streamlit.app](https://pokervisionbot.streamlit.app/). No cards nearby? Tap
+**Try the sample hand**. If the app has been idle, it takes a minute to wake up.
+
 A Texas Hold'em training tool that reads cards from a phone photo and explains the hand. A YOLO model,
 fine-tuned on real photos of cards, finds and names the cards, and a poker engine turns them into the hand name,
 draws and outs, chance of winning, pot odds, and a suggested action with the reasoning behind it.
@@ -7,8 +12,8 @@ draws and outs, chance of winning, pot odds, and a suggested action with the rea
 It's built for learning and practice, not for real-money games.
 
 The repository covers the whole path: collecting and labeling real photos, training the model and testing it on a
-held-out session, the poker engine, and a Streamlit app that is tested in GitHub Actions and set up to run on
-Streamlit Community Cloud.
+held-out session, the poker engine, and a Streamlit app that is tested in GitHub Actions and runs on Streamlit
+Community Cloud.
 
 ## Key result
 
