@@ -10,7 +10,7 @@ The goal of this project is to help people learn and practice poker, not to assi
 
 This repository includes the entire development process, from collecting and labeling data to training and evaluating the model, building the poker engine, and integrating everything into a Streamlit app. The app is tested through GitHub Actions and hosted on Streamlit Community Cloud.
 
-**Try it out here:** [pokervisionbot.streamlit.app](https://pokervisionbot.streamlit.app/). If you don't have cards with you, **try the sample hand**. The app may take a minute to load if it hasn't been used recently.
+**Try it out here:** [pokervisionbot.streamlit.app](https://pokervisionbot.streamlit.app/). To do a demo, **try the sample hand**. The app may take a minute to load if it hasn't been used recently.
 
 ## Key result
 
