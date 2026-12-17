@@ -1,6 +1,6 @@
-"""Pot odds and the expected value of calling. Owner: Teammate A.
+"""Pot odds and the expected value of calling.
 
-These are the agreed formulas, so they're written for real already. `pot` follows the rule in contract.py:
+`pot` follows the rule in contract.py:
 everything in the middle before you act, including bets made this street.
 """
 

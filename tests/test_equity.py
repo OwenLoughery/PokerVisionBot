@@ -1,7 +1,5 @@
-"""Tests for poker/equity.py. Owner: Teammate A.
-
-The shape tests pass on the stub and must keep passing once it's real. Add the real tests listed in
-equity.py's docstring (AA vs 1 opponent ~0.85, exact vs sampled, repeatable river).
+"""Tests for poker/equity.py: result shapes, AA against 1 opponent (about 85%), exact and repeatable river
+results, sampled vs exact counts, and opponents who showed strength.
 """
 
 import pytest

@@ -1,4 +1,4 @@
-"""Preflop advice: which chart a seat uses, the published starting-hand chart, and the strength table. Owner: Teammate B.
+"""Preflop advice: which chart a seat uses, the published starting-hand chart, and the strength table.
 
 Chart source: PokerSkill's free no-limit cash charts, 6-max, about 100 big blinds deep (see data/preflop_chart.csv):
   opening ranges  https://www.pokerskill.com/charts/opening-ranges/
@@ -8,7 +8,7 @@ A seat's chart depends on how many players act after it preflop, which is what m
 5 or more -> UTG, 4 -> HJ, 3 -> CO, 2 -> BTN, 1 -> SB; the big blind has its own rule. That maps every table size
 from 2 to 9 onto PokerSkill's 6-player charts.
 
-Simplifications to state in the report:
+Simplifications:
 - At 7-9 players the earliest seats use the 6-player UTG chart, which is slightly looser than ideal.
 - Facing a raise, every seat uses the button-vs-cutoff chart. We don't ask who raised, and a raise from an
   early seat usually means a stronger hand.
@@ -23,8 +23,8 @@ sits behind the raiser, so it re-raises 3x. Simplifications:
 - The big blind facing a small-blind raise is actually in position, so 4x is slightly too big there.
 - A big-blind raise with nobody raising (after limpers) uses the 2.5 big blind opening size.
 
-The strength table comes from data/preflop_equity.csv, built by scripts/build_preflop_equity.py once equity.py
-is real. Until then strength_table returns placeholders and IS_STUB stays True.
+The strength table comes from data/preflop_equity.csv, built by scripts/build_preflop_equity.py. If that file is
+missing, strength_table returns placeholders and IS_STUB is True.
 """
 
 import csv

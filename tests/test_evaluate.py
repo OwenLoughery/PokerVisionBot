@@ -1,7 +1,5 @@
-"""Tests for poker/evaluate.py. Owner: Teammate A.
-
-The shape tests pass on the stub and must keep passing once it's real. Add the real tests listed in
-evaluate.py's docstring (wheel straight, kickers, board plays, flush beats straight).
+"""Tests for poker/evaluate.py: hand categories and names, including the wheel straight, kickers, a board that
+plays, and a flush beating a straight.
 """
 
 import pytest

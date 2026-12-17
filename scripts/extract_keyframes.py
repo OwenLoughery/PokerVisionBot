@@ -7,7 +7,7 @@ The times come from the PICK cells of the session's pick notebook (see scripts/r
 which are copied into <session>/frames/picks.json. Around each picked time we keep the sharpest frame
 within +-0.25 s, upright and at full resolution.
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/extract_keyframes.py data/raw/own/<session> [pick notebook]
 The pick notebook defaults to data/derived/pick_frames_<session>.ipynb. If it doesn't exist, the
 session's frames/picks.json is used instead, so frames can be rebuilt from Git alone.

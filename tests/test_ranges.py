@@ -1,4 +1,4 @@
-"""Tests for poker/ranges.py: the hands an opponent who showed strength can hold. Owner: Teammate B."""
+"""Tests for poker/ranges.py: the hands an opponent who showed strength can hold."""
 
 from poker import cards, preflop, ranges
 

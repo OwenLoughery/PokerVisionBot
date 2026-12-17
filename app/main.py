@@ -1,6 +1,6 @@
-"""NN Gambit: read your cards with the phone camera and get poker advice.
+"""PokerVisionBot: read your cards with the phone camera and get poker advice.
 
-Run from the Final_Project folder:
+Run from the repository root:
     streamlit run app/main.py --server.address 0.0.0.0
 """
 
@@ -171,7 +171,7 @@ model = get_model()
 hand = st.session_state.hand_number
 board = st.session_state.board
 
-st.title("NN Gambit")
+st.title("PokerVisionBot")
 
 with st.sidebar:
     st.header("Game")

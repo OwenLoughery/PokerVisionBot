@@ -3,7 +3,7 @@
 A hand frame counts as right if both cards are right; a board frame if every card is right and in order.
 Use the dev half while working on the reader, and the test half once at the end.
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/eval_reader.py data/raw/own/<session> dev|test [weights]
 """
 

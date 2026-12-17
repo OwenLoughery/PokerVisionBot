@@ -1,4 +1,4 @@
-"""Postflop draws, outs, and recommendations. Owner: Teammate C."""
+"""Postflop draws, outs, and recommendations."""
 
 from collections import Counter, defaultdict
 

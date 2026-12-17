@@ -1,4 +1,4 @@
-"""Ranks a hand and names it. Owner: Teammate A.
+"""Ranks a hand and names it.
 
 Hand rank and category come from eval7. The readable name is based on the
 best five-card combination, including the two cards or board cards that matter

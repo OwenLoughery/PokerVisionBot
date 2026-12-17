@@ -4,7 +4,7 @@ Every frame of one video shows the same cards from different angles, so whole vi
 the same cards on both sides would make the held-out half unfair. Boards and hands are split separately, and boards
 by street (flop / turn / river), so both halves get a fair mix. The choice is random but fixed by SEED.
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/split_session.py data/raw/own/<session>
 Writes <session>/split.csv (columns: video, condition, street, split) and prints the frame counts.
 It refuses to overwrite an existing split.csv: decide the split once, commit it, and never redo it after

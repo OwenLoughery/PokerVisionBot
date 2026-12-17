@@ -1,4 +1,4 @@
-"""Tests for poker/postflop.py. Owner: Teammate C."""
+"""Tests for poker/postflop.py."""
 
 import pytest
 from poker import HandState, analyze, cards, postflop

@@ -1,6 +1,6 @@
-"""The shapes of data passed between the poker files: the contract the whole team agreed on.
+"""The shapes of data passed between the poker files.
 
-Change this file only after the whole team agrees, because every other file depends on it.
+Every other file depends on this one, so a change here affects the whole engine.
 
 Shared rules:
 - Card names are text: rank then suit, ranks A K Q J 10 9 8 7 6 5 4 3 2, suits s h d c (e.g. "Ah", "10h").

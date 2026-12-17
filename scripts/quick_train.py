@@ -4,7 +4,7 @@ This is a smoke test, not one of the A/B/C experiments. It checks that the data,
 config and GPU training all work end to end, and gives a rough model to run on
 our session-01 photos (see notebooks/02_quick_test.ipynb).
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/quick_train.py
 """
 

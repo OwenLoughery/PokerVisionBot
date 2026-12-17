@@ -1,5 +1,5 @@
-# Final_Project environment. Use Python 3.12: eval7 has no ready-made Mac or Windows installers for newer versions.
-# Set up from the Final_Project folder:
+# PokerVisionBot environment. Use Python 3.12: eval7 has no ready-made Mac or Windows installers for newer versions.
+# Set up from the repository root:
 #   python3.12 -m venv .venv      (or: uv venv --seed --python 3.12 .venv)
 #   activate it (Mac: source .venv/bin/activate, Windows: .venv\Scripts\Activate.ps1)
 #   pip install -r requirements.txt

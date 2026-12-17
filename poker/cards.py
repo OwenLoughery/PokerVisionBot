@@ -1,4 +1,4 @@
-"""Card names, input checks and starting-hand labels. Owner: Teammate A.
+"""Card names, input checks and starting-hand labels.
 
 This is the only file that knows eval7's card format ("Th" for the ten of hearts); everything else uses our
 names ("10h"), the same as the cards.csv files and the model's class names.

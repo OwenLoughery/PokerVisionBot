@@ -1,4 +1,4 @@
-"""Tests for poker/cards.py (real already). Owner: Teammate A."""
+"""Tests for poker/cards.py"""
 
 import pytest
 from poker import cards

@@ -4,7 +4,7 @@ train_v1 is built by notebooks/04_build_train_v1.ipynb. Starting from the quick 
 synthetic cards; this run teaches it our real deck. Afterwards it runs scripts/eval_cards.py on session_04_Matteo,
 so the result can be compared with the quick model's baseline in runs/eval/quick_train/session_04_Matteo/.
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/train_v1.py
 """
 

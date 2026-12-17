@@ -4,7 +4,7 @@ Same recipe as scripts/train_v1.py, with twice the real data. train_v2 is built 
 Both labeled sessions are now training data, so there is no real-card check here: the final test is
 scripts/eval_cards.py on session_03_Julien, run once, as its own step.
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/train_v2.py
 """
 

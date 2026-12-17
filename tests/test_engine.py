@@ -1,7 +1,6 @@
-"""End-to-end tests for poker/engine.py: one hand through every street. Owner: Teammate A.
+"""End-to-end tests for poker/engine.py: one hand through every street.
 
-These run on the stubs today and check the agreed shapes, so they keep passing as each file becomes real.
-Once everything is real, add checks on the actual numbers and advice for a few worked example hands.
+These check the shapes analyze() returns, bad input, warnings, bet sizing, and opponents who showed strength.
 """
 
 import pytest

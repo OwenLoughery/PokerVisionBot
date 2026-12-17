@@ -1,4 +1,4 @@
-"""analyze(): the one function the app calls. Owner: Teammate A.
+"""analyze(): the one function the app calls.
 
 It checks the input, works out the street, and calls the other files; it never decides anything itself.
 The app calls it twice per street:

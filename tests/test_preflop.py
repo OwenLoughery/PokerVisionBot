@@ -1,6 +1,5 @@
-"""Tests for poker/preflop.py. Owner: Teammate B.
-
-Still to add once data/preflop_equity.csv is built: the strength table matches DeucesCracked for a few hands.
+"""Tests for poker/preflop.py: seats, the starting-hand chart, raise sizes, and the strength table, which is
+checked against DeucesCracked's published equities.
 """
 
 import pytest

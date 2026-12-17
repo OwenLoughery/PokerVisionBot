@@ -1,14 +1,15 @@
-# Photo Collection Guide
+# Photo collection guide
 
-We need photos of real card tables to test our model and to train it further. These photos teach the model to read cards at a real table, so please shoot them the way you'd actually use the app: sitting down, with your phone held upright.
+The protocol for photographing real card tables, used for the first real-data session (`data/raw/own/session_01`,
+a 22-photo pilot of 12 boards and 10 held hands). The photos are meant to look like real use of the app:
+taken sitting down, with the phone held upright. Later sessions switched to video, which gives several camera
+angles per deal; that process is in [LABELING_WORKFLOW.md](LABELING_WORKFLOW.md).
 
-Plan for about an hour per session.
-
-## Before you start
+## Camera settings
 - **iPhone:** Settings → Camera → Formats → **Most Compatible**, so photos save as JPEG.
-- **Video:** set it to 4K (Settings → Camera → Record Video).
-- **Camera:** use the normal 1x lens, with no zoom, Portrait mode or flash.
-- **Light and lens:** turn on a good light and wipe the lens.
+- **Video:** 4K (Settings → Camera → Record Video).
+- **Camera:** the normal 1x lens, with no zoom, Portrait mode or flash.
+- **Light and lens:** a good light and a clean lens.
 
 ## What to shoot
 
@@ -20,7 +21,8 @@ Plan for about an hour per session.
 | Video | 1 | About 30 s from your seat while you deal the flop, turn and river |
 | Single cards | 52 | One photo per card (see below), once per deck |
 
-**Boards:** deal 3, 4 or 5 cards in a row, using a different number each time. Take two photos (one close, one farther back) from each of these seats:
+**Boards:** deal 3, 4 or 5 cards in a row, using a different number each time. Take two photos (one close, one
+farther back) from each of these seats:
 - **front:** straight on, facing the row of cards
 - **left / right:** at the side of the table, so the cards look turned
 - **far:** at the far end of the table, if it's long enough
@@ -29,28 +31,31 @@ Then deal a new board. Don't put used cards back until the deck runs out, so eve
 
 **Held and flat:** use cards that haven't come up much yet.
 
-**Mix it up:** change how high and how tilted you hold the phone, the lighting, and how neatly the cards are laid out. Let cards overlap a little, cover one with a finger now and then, and include the deck in some shots.
+**Mix it up:** vary how high and how tilted the phone is, the lighting, and how neatly the cards are laid out.
+Let cards overlap a little, cover one with a finger now and then, and include the deck in some shots.
 
 **Skip:** photos looking straight down, photos taken from across the table, and anything too blurry to read.
 
 ## Single-card photos
-Once per deck, take one photo of every card by itself:
+Once per deck, one photo of every card by itself:
 - **Background:** a plain, dark one, such as a dark shirt or cloth.
 - **Angle:** from directly above, with the whole card in the frame and some background showing around it.
 - **Focus and light:** sharp, with no glare or strong shadows.
-- **Order:** go through the cards in this order so we know which photo is which: **spades A, 2–10, J, Q, K**, then **hearts**, **diamonds** and **clubs** the same way. If you retake one, delete the bad photo.
+- **Order:** **spades A, 2–10, J, Q, K**, then **hearts**, **diamonds** and **clubs** the same way, so each photo's
+  card is known from its position. Delete any photo that gets retaken.
 
-## Write it down
-Give each session its own folder, named with your name and a number, like `session_owen_1`:
+## Labels: `cards.csv`
+Each session has its own folder under `data/raw/own/`, with a subfolder per kind of shot:
 
 ```text
-session_owen_1/
+data/raw/own/session_01/
 ├── board/  held/  flat/  video/  single/
 ├── cards.csv
 └── notes.txt
 ```
 
-Make sure you are using your own **`cards.csv`** copy for your folder and then add a line for every photo and video, listing its cards **left to right as they look in the photo** (explain to claude or chat what we're doing and have it generate this for you then just make sure you confirm it is correct):
+`cards.csv` has one line for every photo and video, listing its cards **left to right as they look in the photo**.
+Every line is checked against its photo by eye.
 
 ```text
 file,condition,seat,distance,hand,street,cards,note
@@ -67,7 +72,5 @@ video/IMG_3080.MOV,video,front,,v1,river,Ks 6c 9d 2c 10h,
 - **`note`:** anything odd, such as a covered card or blur.
 - **Single-card photos** don't need lines in `cards.csv`.
 
-**`notes.txt`** is a few lines with the date, the table (wood, felt, …), the lighting, your phone model and your deck (brand and back color).
-
-## Sending your photos
-To be decided. Keep your session folder together for now.
+**`notes.txt`** is a few lines with the date, the table (wood, felt, …), the lighting, the phone model and the deck
+(brand and back color).

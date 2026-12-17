@@ -3,7 +3,7 @@
 Each frame's true cards come from the session's cards.csv. A card counts as found if the model names it
 anywhere in the frame (same scoring as notebooks/03_eval_session_02.ipynb).
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/eval_cards.py data/raw/own/<session> [weights]
 weights defaults to runs/quick_train/weights/best.pt. Results go to runs/eval/<model>/<session>/:
 detections.csv (every box, in full-frame pixels), per_frame.csv and summary.csv (by angle and size).

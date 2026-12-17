@@ -3,7 +3,7 @@
 Run once, after poker/equity.py is real (it refuses to run on the stub, so no fake numbers get saved):
     python scripts/build_preflop_equity.py [samples]
 samples defaults to 200,000 per hand and opponent count (about +-0.1%). 169 hands x 8 opponent counts.
-Owner: Teammate B. Check a few rows against DeucesCracked's published table afterwards.
+Check a few rows against DeucesCracked's published table afterwards (tests/test_preflop.py does this).
 """
 
 import csv

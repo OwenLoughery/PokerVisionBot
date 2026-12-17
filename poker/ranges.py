@@ -1,4 +1,4 @@
-"""Hands an opponent who showed strength is likely to hold. Owner: Teammate B; used by equity.py.
+"""Hands an opponent who showed strength is likely to hold. Used by equity.py.
 
 A player who raised or bet big usually holds a strong hand, so treating them as holding any two cards makes
 your equity look too high. equity.py instead deals those opponents hands only from the strong range:

@@ -1,4 +1,4 @@
-"""Chance of winning against opponents. Owner: Teammate A.
+"""Chance of winning against opponents.
 
 Opponents hold random hands, except `strong` of them, who showed strength (raised or bet big) and hold only
 hands from ranges.strong_combos(). With strong=0 the results are exactly the same as before strong existed.

@@ -9,7 +9,7 @@ re-name them:
      (exact name > same rank > same suit), with at most 2 corners per card; boxes that fit nowhere are dropped
 The result is a YOLO label file per frame (class x_center y_center width height, all 0-1).
 
-Run from the Final_Project folder:
+Run from the repository root:
     python scripts/draft_boxes.py data/raw/own/<session> [weights]
 Drafts go to data/derived/drafts_<session>/labels/<frame>.txt, plus classes.txt and summary.csv.
 """
